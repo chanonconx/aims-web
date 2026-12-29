@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/
+.env
+.DS_Store
+# Exam material belongs to the company: upload it through the chatbot, do not publish it
+exam-files/

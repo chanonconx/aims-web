@@ -1,0 +1,15 @@
+# Render blueprint. DATABASE_URL: any PostgreSQL. The free web service has no permanent disk,
+# so without it the data returns to the sample data on every restart.
+services:
+  - type: web
+    name: aims-web
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
