@@ -31,8 +31,8 @@ The tests that read the exam PDFs and workbook run only if those files are copie
 
 2. CHATBOT
 ----------
-With GEMINI_API_KEY the chatbot uses Google Gemini (models: GEMINI_MODEL, default gemini-3.8-flash,
-gemini-3.5-flash-lite, gemini-3.1-flash-lite: the next one answers when one is overloaded or out of quota). It can use Claude
+With GEMINI_API_KEY the chatbot uses Google Gemini (models: GEMINI_MODEL, default gemini-3.5-flash-lite,
+gemini-3.1-flash-lite, gemini-3.8-flash: the next one answers when one is overloaded or out of quota). It can use Claude
 instead: leave GEMINI_API_KEY empty and set ANTHROPIC_API_KEY (ANTHROPIC_MODEL, default claude-opus-5-6). The model reads
 data only through tools that run on the live database and the uploaded files, so answers follow the current data.
 Without a key, or if the AI service fails, it switches to "basic mode": fixed rules that understand questions about

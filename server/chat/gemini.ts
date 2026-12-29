@@ -4,7 +4,7 @@ import type { Turn } from './context.ts';
 import { buildTools, MAX_TOOL_ROUNDS, SYSTEM, userPrompt, type HistoryMessage } from './tools.ts';
 
 /** Tried in order: when one is overloaded, out of quota or gives no usable answer, the next one answers. */
-const MODELS = (process.env.GEMINI_MODEL || 'gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite').split(',').map((m) => m.trim());
+const MODELS = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash').split(',').map((m) => m.trim());
 
 /** Throws when no model gives a usable answer; the caller then answers in basic mode. */
 export async function answerWithGemini(turn: Turn, history: HistoryMessage[]): Promise<string> {
@@ -25,7 +25,7 @@ export async function answerWithGemini(turn: Turn, history: HistoryMessage[]): P
 async function answerWithModel(model: string, turn: Turn, history: HistoryMessage[]): Promise<string> {
   const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
-    httpOptions: { baseUrl: process.env.GEMINI_BASE_URL, timeout: 30_000, retryOptions: { attempts: 2 } },
+    httpOptions: { baseUrl: process.env.GEMINI_BASE_URL, timeout: 20_000, retryOptions: { attempts: 1 } },
   });
   const tools = buildTools(turn);
   const functionDeclarations = tools.map(({ name, description, inputSchema }) => {
