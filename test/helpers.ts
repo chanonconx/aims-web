@@ -5,6 +5,7 @@ import { seed } from '../server/db/seed.ts';
 
 /** Starts the real app on an in-memory database with the sample data. The chatbot runs in basic mode. */
 export async function startApp() {
+  delete process.env.GEMINI_API_KEY;
   delete process.env.ANTHROPIC_API_KEY;
   delete process.env.ANTHROPIC_PROFILE;
   const db = await openDb({ url: process.env.TEST_DATABASE_URL });

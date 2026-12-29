@@ -3,15 +3,17 @@ AIMS WEB - PIPING INSPECTION DATA + CHATBOT
 
 1. RUN IT
 ---------
+Live demo:  http://45.91.134.134:3200   (test accounts below)
+
 Option A - Docker (app + PostgreSQL)
-    cp .env.example .env          (add ANTHROPIC_API_KEY for the full chatbot)
+    cp .env.example .env          (add GEMINI_API_KEY for the full chatbot)
     docker compose up --build
-    open http://localhost:3000
+    open http://localhost:3000    (another port: set WEB_PORT in .env)
 
 Option B - Node.js 24 or newer (embedded database, nothing else to install)
     npm install
     npm run build
-    cp .env.example .env          (add ANTHROPIC_API_KEY for the full chatbot)
+    cp .env.example .env          (add GEMINI_API_KEY for the full chatbot)
     npm start
     open http://localhost:3000
 
@@ -29,7 +31,9 @@ The tests that read the exam PDFs and workbook run only if those files are copie
 
 2. CHATBOT
 ----------
-With ANTHROPIC_API_KEY the chatbot uses Claude (model: ANTHROPIC_MODEL, default claude-opus-5-6). The model reads
+With GEMINI_API_KEY the chatbot uses Google Gemini (models: GEMINI_MODEL, default gemini-3.8-flash,
+gemini-3.5-flash-lite, gemini-3.1-flash-lite: the next one answers when one is overloaded or out of quota). It can use Claude
+instead: leave GEMINI_API_KEY empty and set ANTHROPIC_API_KEY (ANTHROPIC_MODEL, default claude-opus-5-6). The model reads
 data only through tools that run on the live database and the uploaded files, so answers follow the current data.
 Without a key, or if the AI service fails, it switches to "basic mode": fixed rules that understand questions about
 lines, CMLs, test points, rankings (for example the shortest remaining life) and simple PDF look-ups. The screen shows when this mode is used.
@@ -89,7 +93,7 @@ Known limits
 4. LIBRARIES
 ------------
 Server: Node.js, Express, zod (validation), pg (PostgreSQL), PGlite (embedded PostgreSQL), exceljs (Excel), unpdf (PDF),
-        multer (uploads), @anthropic-ai/sdk (chatbot)
+        multer (uploads), @google/genai and @anthropic-ai/sdk (chatbot)
 Web:    React, Vite, IBM Plex Sans Thai
 Checks: TypeScript, Node.js test runner
 
@@ -98,7 +102,7 @@ Checks: TypeScript, Node.js test runner
 --------
 server/domain     calculations and validation rules
 server/services   database access, import, documents, sign-in
-server/chat       chatbot: claude.ts (AI), basic.ts (rules), index.ts (flow)
+server/chat       chatbot: gemini.ts and claude.ts (AI), tools.ts (what the AI can look up), basic.ts (rules), index.ts (flow)
 server/db         connection, migrations, sample data loader
 web/src           user interface
 seed, samples     sample data, example import files

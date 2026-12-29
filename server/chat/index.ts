@@ -7,9 +7,15 @@ import { readSpreadsheet } from '../services/spreadsheet.ts';
 import { answerBasic } from './basic.ts';
 import { answerWithClaude } from './claude.ts';
 import { isThai, type Turn } from './context.ts';
+import { answerWithGemini } from './gemini.ts';
 
-/** A key, or a developer sign-in from `ant auth login` when ANTHROPIC_PROFILE names it. */
-export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_PROFILE);
+/** Gemini when it has a key, else Claude (a key, or a developer sign-in named by ANTHROPIC_PROFILE), else none. */
+function aiProvider() {
+  if (process.env.GEMINI_API_KEY) return answerWithGemini;
+  if (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_PROFILE) return answerWithClaude;
+  return null;
+}
+export const aiEnabled = () => aiProvider() !== null;
 const HISTORY_MESSAGES = 12;
 
 export interface Upload { filename: string; data: Buffer }
@@ -61,10 +67,11 @@ export async function chat(db: Db, user: User, message: string, upload?: Upload)
     message: message || `Check ${upload!.filename} and show me what it would add or change.`,
   };
   let content: string;
-  let mode: 'ai' | 'basic' = aiEnabled() ? 'ai' : 'basic';
-  if (mode === 'ai') {
+  const answerWithAi = aiProvider();
+  let mode: 'ai' | 'basic' = answerWithAi ? 'ai' : 'basic';
+  if (answerWithAi) {
     try {
-      content = await answerWithClaude(turn, history as any);
+      content = await answerWithAi(turn, history as any);
     } catch (e) {
       console.error('AI answer failed, using basic mode:', e);
       mode = 'basic';
